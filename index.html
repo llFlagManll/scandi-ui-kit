@@ -1,0 +1,3762 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scandi UI Kit — интерактивная витрина из 20 базовых UI-компонентов, состояний и анимаций.">
+  <meta name="color-scheme" content="light dark">
+  <title>Scandi UI — интерактивная витрина компонентов</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Roboto:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("scandi-theme");
+        var preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = stored === "light" || stored === "dark" ? stored : preferred;
+      } catch (error) {
+        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    }());
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f2;
+      --bg-soft: #e5edeb;
+      --surface: rgba(255, 255, 255, .72);
+      --surface-solid: #f9fbfa;
+      --surface-strong: rgba(255, 255, 255, .92);
+      --text: #172321;
+      --muted: #62716e;
+      --line: rgba(27, 75, 70, .16);
+      --line-strong: rgba(17, 195, 179, .46);
+      --accent: #00a99a;
+      --accent-strong: #00877d;
+      --accent-soft: rgba(0, 169, 154, .14);
+      --cyan: #37d8cf;
+      --blue: #5b8def;
+      --success: #168765;
+      --warning: #a66708;
+      --danger: #c6435a;
+      --shadow: 0 24px 70px rgba(36, 60, 56, .12);
+      --glow: 0 0 0 1px rgba(55, 216, 207, .18), 0 0 28px rgba(55, 216, 207, .18);
+      --radius-sm: 12px;
+      --radius: 18px;
+      --radius-lg: 26px;
+      --nav-h: 72px;
+      --ease: cubic-bezier(.2, .75, .25, 1);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e1515;
+      --bg-soft: #121d1c;
+      --surface: rgba(22, 35, 34, .7);
+      --surface-solid: #172221;
+      --surface-strong: rgba(24, 38, 36, .94);
+      --text: #edf7f4;
+      --muted: #98aaa6;
+      --line: rgba(174, 231, 223, .14);
+      --line-strong: rgba(55, 216, 207, .54);
+      --accent: #37d8cf;
+      --accent-strong: #70ede5;
+      --accent-soft: rgba(55, 216, 207, .14);
+      --cyan: #37d8cf;
+      --blue: #79a5ff;
+      --success: #58d7a8;
+      --warning: #ffc36b;
+      --danger: #ff8295;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .34);
+      --glow: 0 0 0 1px rgba(55, 216, 207, .22), 0 0 32px rgba(55, 216, 207, .2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-h) + 24px);
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(55, 216, 207, .11), transparent 25rem),
+        radial-gradient(circle at 86% 20%, rgba(91, 141, 239, .09), transparent 28rem),
+        var(--bg);
+      font-family: "Roboto", system-ui, sans-serif;
+      line-height: 1.55;
+      transition: color .25s ease, background-color .25s ease;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    [tabindex] {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 60%, white);
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      color: #071211;
+      background: var(--cyan);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 2000;
+      top: 10px;
+      left: 10px;
+      padding: 10px 14px;
+      transform: translateY(-150%);
+      border-radius: 10px;
+      color: #071211;
+      background: var(--cyan);
+      font-weight: 700;
+      transition: transform .2s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .site-header {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: var(--nav-h);
+      border-bottom: 1px solid transparent;
+      transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .site-header.is-scrolled {
+      border-color: var(--line);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      box-shadow: 0 10px 34px rgba(6, 24, 22, .08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .nav-shell {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent-soft), transparent);
+      box-shadow: var(--glow);
+      color: var(--accent-strong);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+
+    .desktop-nav {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 3px;
+      margin-left: auto;
+    }
+
+    .nav-link,
+    .component-menu > summary {
+      position: relative;
+      min-height: 44px;
+      padding: 12px 11px;
+      border: 0;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      transition: color .2s ease, background .2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active,
+    .component-menu > summary:hover,
+    .component-menu[open] > summary {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .component-menu {
+      position: relative;
+    }
+
+    .component-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .component-menu > summary::after {
+      content: "⌄";
+      margin-left: 6px;
+      color: var(--accent);
+    }
+
+    .component-list {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      display: grid;
+      width: min(640px, 82vw);
+      padding: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .component-list a {
+      padding: 9px 11px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .component-list a:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-button {
+      display: inline-grid;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--text);
+      background: var(--surface);
+      cursor: pointer;
+      transition: transform .2s var(--ease), border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: var(--glow);
+    }
+
+    .theme-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .burger {
+      display: none;
+      position: relative;
+    }
+
+    .burger span,
+    .burger::before,
+    .burger::after {
+      position: absolute;
+      left: 12px;
+      width: 18px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      content: "";
+      transition: transform .25s ease, opacity .2s ease;
+    }
+
+    .burger::before {
+      top: 14px;
+    }
+
+    .burger span {
+      top: 21px;
+    }
+
+    .burger::after {
+      top: 28px;
+    }
+
+    .burger[aria-expanded="true"]::before {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .burger[aria-expanded="true"] span {
+      opacity: 0;
+    }
+
+    .burger[aria-expanded="true"]::after {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .mobile-menu {
+      position: fixed;
+      z-index: 990;
+      top: var(--nav-h);
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      padding: 18px 20px 36px;
+      overflow-y: auto;
+      border-left: 1px solid var(--line);
+      background: var(--surface-strong);
+      box-shadow: -30px 0 80px rgba(0, 0, 0, .18);
+      transform: translateX(105%);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .32s var(--ease), opacity .25s ease, visibility .32s;
+      backdrop-filter: blur(22px);
+    }
+
+    .mobile-menu.is-open {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-menu a {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .mobile-menu a span {
+      color: var(--accent);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      padding-top: calc(var(--nav-h) + 70px);
+      padding-bottom: 80px;
+      place-items: center;
+      overflow: clip;
+    }
+
+    .hero-grid {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+      gap: 70px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: var(--accent-strong);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px var(--accent);
+      content: "";
+      animation: pulse-dot 2s infinite;
+    }
+
+    .hero h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(52px, 8.2vw, 108px);
+      line-height: .92;
+      letter-spacing: -.075em;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero-copy {
+      max-width: 650px;
+      margin: 28px 0 32px;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 21px);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .component-count {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+    }
+
+    .component-count strong {
+      color: var(--text);
+      font-size: 20px;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 470px;
+      perspective: 1000px;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+
+    .orb-one {
+      top: 2%;
+      right: 8%;
+      width: 210px;
+      height: 210px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.8), rgba(55,216,207,.2) 35%, rgba(55,216,207,.02) 70%);
+      box-shadow: 0 0 100px rgba(55, 216, 207, .3);
+    }
+
+    .orb-two {
+      bottom: 4%;
+      left: 2%;
+      width: 170px;
+      height: 170px;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6), rgba(91,141,239,.18) 36%, rgba(91,141,239,.02) 72%);
+      box-shadow: 0 0 80px rgba(91, 141, 239, .22);
+    }
+
+    .glass-object {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: min(360px, 84vw);
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 30% 70% 62% 38% / 38% 38% 62% 62%;
+      background:
+        linear-gradient(140deg, rgba(255,255,255,.3), rgba(255,255,255,.04)),
+        repeating-linear-gradient(90deg, transparent 0 35px, rgba(55,216,207,.08) 36px),
+        repeating-linear-gradient(0deg, transparent 0 35px, rgba(55,216,207,.08) 36px);
+      box-shadow: var(--shadow), inset 0 0 50px rgba(255,255,255,.08), 0 0 90px rgba(55,216,207,.16);
+      transform: translate(-50%, -50%) rotate(-9deg);
+      backdrop-filter: blur(18px);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .glass-object::after {
+      color: var(--accent-strong);
+      content: "20";
+      font-family: "JetBrains Mono", monospace;
+      font-size: 84px;
+      font-weight: 600;
+      letter-spacing: -.08em;
+      text-shadow: 0 0 32px rgba(55,216,207,.38);
+    }
+
+    .hero-content,
+    .hero-art {
+      opacity: 0;
+      transform: translateY(22px);
+      animation: hero-in .8s var(--ease) forwards;
+    }
+
+    .hero-art {
+      animation-delay: .14s;
+    }
+
+    .showcase {
+      padding: 58px 0;
+      scroll-margin-top: calc(var(--nav-h) + 20px);
+    }
+
+    .showcase + .showcase {
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      margin-bottom: 28px;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .section-index {
+      padding-top: 8px;
+      color: var(--accent);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(29px, 4vw, 46px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .section-head p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .effect-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .effect-label {
+      padding: 6px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tech-note {
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    .demo-panel {
+      position: relative;
+      padding: clamp(20px, 4vw, 40px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 72%, transparent)),
+        var(--surface-solid);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .demo-panel::before {
+      position: absolute;
+      top: -120px;
+      right: -100px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(55,216,207,.07);
+      filter: blur(4px);
+      content: "";
+      pointer-events: none;
+    }
+
+    .demo-title {
+      margin: 0 0 20px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .demo-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .sample {
+      display: grid;
+      min-width: 0;
+      gap: 8px;
+    }
+
+    .sample-label {
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      color: #041817;
+      background: linear-gradient(135deg, var(--cyan), color-mix(in srgb, var(--accent) 72%, white));
+      box-shadow: 0 8px 24px rgba(0, 169, 154, .17);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s var(--ease), box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .btn:hover,
+    .btn.is-hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0,169,154,.26), 0 0 26px rgba(55,216,207,.25);
+    }
+
+    .btn:active,
+    .btn.is-active {
+      transform: scale(.97);
+    }
+
+    .btn.is-active {
+      animation: neon-pulse 2s ease-in-out infinite;
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      color: var(--accent-strong);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      border-color: var(--danger);
+      color: #fff;
+      background: var(--danger);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--danger) 24%, transparent);
+    }
+
+    .btn:disabled,
+    .btn.is-disabled {
+      border-color: var(--line);
+      color: var(--muted);
+      background: var(--bg-soft);
+      box-shadow: none;
+      opacity: .55;
+      cursor: not-allowed;
+      animation: none;
+      transform: none;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label,
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .control {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    textarea.control {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .control::placeholder {
+      color: color-mix(in srgb, var(--muted) 72%, transparent);
+    }
+
+    .control:hover {
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    }
+
+    .control:focus {
+      border-color: var(--accent);
+      outline: 0;
+      background: var(--surface-solid);
+      box-shadow: 0 0 0 4px var(--accent-soft), 0 0 24px rgba(55,216,207,.12);
+    }
+
+    .control:disabled {
+      opacity: .52;
+      cursor: not-allowed;
+    }
+
+    .control.is-valid {
+      border-color: var(--success);
+    }
+
+    .control.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 12%, transparent);
+    }
+
+    .field-message {
+      min-height: 18px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field-message.error {
+      color: var(--danger);
+    }
+
+    .field-message.success {
+      color: var(--success);
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 5px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 10px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .password-control {
+      padding-right: 52px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .form-status {
+      min-height: 24px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .form-status.success {
+      color: var(--success);
+      animation: status-in .35s var(--ease);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    .choice-group {
+      display: grid;
+      gap: 13px;
+    }
+
+    .custom-choice {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .custom-choice input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .choice-mark {
+      position: relative;
+      display: grid;
+      width: 23px;
+      height: 23px;
+      flex: none;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background: var(--surface-solid);
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .custom-choice.radio .choice-mark {
+      border-radius: 50%;
+    }
+
+    .choice-mark::after {
+      width: 10px;
+      height: 6px;
+      border-bottom: 2px solid #06201e;
+      border-left: 2px solid #06201e;
+      content: "";
+      opacity: 0;
+      transform: translateY(-1px) rotate(-45deg) scale(.5);
+      transition: opacity .18s ease, transform .22s var(--ease);
+    }
+
+    .radio .choice-mark::after {
+      width: 9px;
+      height: 9px;
+      border: 0;
+      border-radius: 50%;
+      background: #06201e;
+      transform: scale(.35);
+    }
+
+    .custom-choice input:checked + .choice-mark {
+      border-color: var(--accent);
+      background: var(--cyan);
+      box-shadow: 0 0 18px rgba(55,216,207,.32);
+    }
+
+    .custom-choice input:checked + .choice-mark::after {
+      opacity: 1;
+      transform: translateY(-1px) rotate(-45deg) scale(1);
+    }
+
+    .custom-choice.radio input:checked + .choice-mark::after {
+      transform: scale(1);
+    }
+
+    .custom-choice input:focus-visible + .choice-mark {
+      outline: 3px solid color-mix(in srgb, var(--accent) 60%, white);
+      outline-offset: 3px;
+    }
+
+    .custom-choice input:disabled + .choice-mark,
+    .custom-choice:has(input:disabled) {
+      opacity: .48;
+      cursor: not-allowed;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .glass-card {
+      position: relative;
+      min-height: 240px;
+      padding: 25px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      box-shadow: 0 18px 44px rgba(14,35,32,.11);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform .3s var(--ease), border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .glass-card::before {
+      position: absolute;
+      top: -50px;
+      right: -45px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: var(--card-accent, rgba(55,216,207,.22));
+      filter: blur(12px);
+      content: "";
+      transition: transform .45s var(--ease);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--line-strong);
+      box-shadow: 0 26px 58px rgba(14,35,32,.16), var(--glow);
+    }
+
+    .glass-card:hover::before {
+      transform: translate(-22px, 30px) scale(1.2);
+    }
+
+    .card-kicker {
+      position: relative;
+      color: var(--accent-strong);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    .glass-card h3 {
+      position: relative;
+      margin: 34px 0 10px;
+      font-size: 23px;
+    }
+
+    .glass-card p {
+      position: relative;
+      min-height: 52px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, var(--bg-soft), var(--surface-solid));
+      isolation: isolate;
+      box-shadow: 0 12px 34px rgba(10,32,29,.08);
+      transition: border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .65s var(--ease), filter .45s ease, opacity .3s ease;
+    }
+
+    .gallery-item::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top, rgba(4,16,15,.78), rgba(4,16,15,.03) 70%);
+      content: "";
+      transition: opacity .35s ease;
+    }
+
+    .gallery-item figcaption {
+      position: absolute;
+      z-index: 2;
+      right: 18px;
+      bottom: 15px;
+      left: 18px;
+      color: #f4fffd;
+      font-weight: 700;
+      transform: translateY(10px);
+      opacity: .78;
+      transition: transform .35s var(--ease), opacity .35s ease;
+    }
+
+    .gallery-item:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 18px 46px rgba(0,169,154,.15), 0 0 26px rgba(55,216,207,.12);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.09);
+      filter: saturate(1.08) contrast(1.04);
+    }
+
+    .gallery-item:hover::after {
+      opacity: .68;
+    }
+
+    .gallery-item:hover figcaption {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .gallery-item.has-error::before {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      padding: 25px;
+      place-items: center;
+      color: var(--muted);
+      content: "Изображение недоступно";
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .gallery-item.has-error img {
+      opacity: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 1500;
+      inset: 0;
+      display: grid;
+      padding: 20px;
+      place-items: center;
+      background: rgba(3,12,11,.68);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      position: relative;
+      width: min(520px, 100%);
+      max-height: calc(100svh - 40px);
+      padding: 32px;
+      overflow-y: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface-solid);
+      box-shadow: 0 40px 100px rgba(0,0,0,.36), var(--glow);
+      transform: scale(.92) translateY(16px);
+      transition: transform .3s var(--ease);
+    }
+
+    .modal-backdrop.is-open .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+    }
+
+    .modal h3 {
+      margin: 0 50px 10px 0;
+      font-size: 30px;
+      letter-spacing: -.04em;
+    }
+
+    .modal p {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    .range-shell {
+      display: grid;
+      gap: 18px;
+    }
+
+    .range-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .range-value {
+      color: var(--accent-strong);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 600;
+    }
+
+    .range {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      appearance: none;
+      background: linear-gradient(to right, var(--accent) 0 var(--range-fill, 50%), var(--bg-soft) var(--range-fill, 50%) 100%);
+      outline: 0;
+    }
+
+    .range::-webkit-slider-thumb {
+      width: 25px;
+      height: 25px;
+      border: 4px solid var(--surface-solid);
+      border-radius: 50%;
+      appearance: none;
+      background: var(--cyan);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgba(55,216,207,.45);
+      cursor: grab;
+    }
+
+    .range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 4px solid var(--surface-solid);
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgba(55,216,207,.45);
+      cursor: grab;
+    }
+
+    .progress-shell {
+      display: grid;
+      gap: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .progress-status {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress-number {
+      color: var(--accent-strong);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--cyan), var(--blue));
+      box-shadow: 0 0 28px rgba(55,216,207,.38);
+    }
+
+    .progress-bar::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.5), transparent 76%);
+      content: "";
+      transform: translateX(-100%);
+      animation: progress-shine 1.2s infinite;
+    }
+
+    .tabs {
+      position: relative;
+    }
+
+    .tab-list {
+      position: relative;
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+
+    .tab-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      position: relative;
+      min-width: max-content;
+      min-height: 48px;
+      padding: 11px 18px;
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--accent-strong);
+    }
+
+    .tab-indicator {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 16px rgba(55,216,207,.46);
+      transition: transform .3s var(--ease), width .3s var(--ease);
+    }
+
+    .tab-panel {
+      min-height: 155px;
+      padding: 26px 4px 4px;
+      animation: tab-in .35s var(--ease);
+    }
+
+    .tab-panel h3 {
+      margin: 0 0 8px;
+    }
+
+    .tab-panel p {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .code-block {
+      padding: 18px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--accent-strong);
+      background: var(--bg-soft);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+
+    .accordion {
+      display: grid;
+      gap: 10px;
+    }
+
+    .accordion-item {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .accordion-item.is-open {
+      border-color: var(--line-strong);
+      box-shadow: var(--glow);
+    }
+
+    .accordion-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 58px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 18px;
+      border: 0;
+      color: var(--text);
+      background: transparent;
+      text-align: left;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .accordion-icon {
+      color: var(--accent);
+      font-size: 20px;
+      transition: transform .3s var(--ease);
+    }
+
+    .accordion-trigger[aria-expanded="true"] .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .35s var(--ease);
+    }
+
+    .accordion-trigger[aria-expanded="true"] + .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-inner p {
+      margin: 0;
+      padding: 0 18px 18px;
+      color: var(--muted);
+    }
+
+    .tooltip-demo {
+      display: grid;
+      min-height: 210px;
+      place-items: center;
+    }
+
+    .tooltip-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .floating-tooltip {
+      position: fixed;
+      z-index: 1900;
+      max-width: min(240px, calc(100vw - 20px));
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      color: var(--text);
+      background: var(--surface-strong);
+      box-shadow: var(--glow);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      transform: scale(.94);
+      opacity: 0;
+      transition: opacity .16s ease, transform .18s var(--ease);
+      backdrop-filter: blur(12px);
+    }
+
+    .floating-tooltip.is-visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .toast-container {
+      position: fixed;
+      z-index: 1800;
+      top: calc(var(--nav-h) + 16px);
+      right: 18px;
+      display: grid;
+      width: min(380px, calc(100vw - 36px));
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: relative;
+      display: grid;
+      padding: 15px 46px 17px 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--toast-color, var(--accent));
+      border-radius: 14px;
+      background: var(--surface-strong);
+      box-shadow: var(--shadow), 0 0 24px color-mix(in srgb, var(--toast-color, var(--accent)) 16%, transparent);
+      pointer-events: auto;
+      animation: toast-in .32s var(--ease);
+      backdrop-filter: blur(18px);
+    }
+
+    .toast.is-leaving {
+      animation: toast-out .25s var(--ease) forwards;
+    }
+
+    .toast strong {
+      margin-bottom: 2px;
+    }
+
+    .toast span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast-close {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .toast-progress {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--toast-color, var(--accent));
+      transform-origin: left;
+      animation: toast-timer var(--toast-duration, 4000ms) linear forwards;
+    }
+
+    .toast:hover .toast-progress {
+      animation-play-state: paused;
+    }
+
+    .custom-select {
+      position: relative;
+      width: min(440px, 100%);
+    }
+
+    .select-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 50px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      background: var(--surface-solid);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .select-trigger[aria-expanded="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .select-arrow {
+      color: var(--accent);
+      transition: transform .25s ease;
+    }
+
+    .select-trigger[aria-expanded="true"] .select-arrow {
+      transform: rotate(180deg);
+    }
+
+    .select-options {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      display: grid;
+      max-height: 270px;
+      padding: 7px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(-6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .22s var(--ease), opacity .2s ease, visibility .22s;
+      backdrop-filter: blur(18px);
+    }
+
+    .select-options.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .select-option {
+      padding: 10px 11px;
+      border-radius: 9px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .select-option:hover,
+    .select-option.is-focused {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .select-option[aria-selected="true"] {
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 var(--accent);
+    }
+
+    .switch-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      min-height: 70px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .switch-row span {
+      min-width: 0;
+    }
+
+    .switch-row small {
+      display: block;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 54px;
+      height: 30px;
+      flex: none;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      cursor: pointer;
+      transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .switch::after {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 3px 8px rgba(0,0,0,.18);
+      content: "";
+      transition: transform .28s var(--ease), background .25s ease;
+    }
+
+    .switch[aria-checked="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 18px rgba(55,216,207,.22);
+    }
+
+    .switch[aria-checked="true"]::after {
+      background: var(--cyan);
+      transform: translateX(24px);
+    }
+
+    .switch:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+    }
+
+    .badge-row,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge,
+    .tag {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--surface);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      content: "";
+    }
+
+    .badge.success { color: var(--success); }
+    .badge.info { color: var(--blue); }
+    .badge.warning { color: var(--warning); }
+    .badge.danger { color: var(--danger); }
+
+    .tag {
+      max-width: 100%;
+      border-color: var(--line-strong);
+      color: var(--text);
+      background: var(--accent-soft);
+      transition: opacity .24s ease, transform .24s var(--ease);
+    }
+
+    .tag.is-removing {
+      transform: scale(.75);
+      opacity: 0;
+    }
+
+    .tag button {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .tag button:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .skeleton-grid,
+    .loaded-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .skeleton-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .skeleton-shape {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--bg-soft);
+    }
+
+    .skeleton-shape::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.42) 48%, transparent 75%);
+      content: "";
+      transform: translateX(-100%);
+      animation: shimmer 1.25s infinite;
+    }
+
+    .skeleton-image {
+      height: 118px;
+      margin-bottom: 15px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      margin-top: 9px;
+    }
+
+    .skeleton-line.short {
+      width: 58%;
+    }
+
+    .loaded-grid[hidden],
+    .skeleton-grid[hidden] {
+      display: none;
+    }
+
+    .loaded-card {
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      animation: status-in .35s var(--ease);
+    }
+
+    .loaded-card strong {
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    .loaded-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dropzone {
+      display: grid;
+      min-height: 220px;
+      padding: 28px;
+      place-items: center;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
+      box-shadow: var(--glow);
+      transform: translateY(-2px);
+    }
+
+    .dropzone-icon {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 17px;
+      color: var(--accent-strong);
+      background: var(--surface);
+      font-size: 24px;
+      box-shadow: var(--glow);
+    }
+
+    .dropzone strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .dropzone small {
+      color: var(--muted);
+    }
+
+    .upload-message {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .upload-message.error {
+      color: var(--danger);
+    }
+
+    .file-preview {
+      display: grid;
+      margin-top: 18px;
+      padding: 14px;
+      grid-template-columns: 100px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      animation: status-in .35s var(--ease);
+    }
+
+    .file-preview[hidden] {
+      display: none;
+    }
+
+    .file-preview img {
+      width: 100px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .file-meta {
+      min-width: 0;
+    }
+
+    .file-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .file-size {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-tools {
+      display: grid;
+      margin-bottom: 16px;
+      grid-template-columns: minmax(220px, 1fr) minmax(180px, .45fr) auto;
+      gap: 10px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      background: var(--bg-soft);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    tbody tr {
+      transition: background .2s ease;
+      animation: row-in .25s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .sort-button {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 7px;
+      padding: 4px;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+
+    .sort-arrow {
+      color: var(--accent);
+    }
+
+    .empty-state {
+      padding: 34px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .site-footer {
+      margin-top: 70px;
+      padding: 42px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-inner p {
+      margin: 0;
+    }
+
+    .footer-tech {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .demo-panel,
+      .glass-card,
+      .site-header.is-scrolled,
+      .mobile-menu,
+      .component-list,
+      .modal-backdrop,
+      .toast,
+      .select-options {
+        background: var(--surface-solid);
+      }
+    }
+
+    @keyframes hero-in {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-9deg) translateY(0); }
+      50% { transform: translate(-50%, -50%) rotate(-5deg) translateY(-14px); }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: .7; transform: scale(.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes neon-pulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0,169,154,.18), 0 0 0 rgba(55,216,207,0); }
+      50% { box-shadow: 0 10px 30px rgba(0,169,154,.28), 0 0 28px rgba(55,216,207,.38); }
+    }
+
+    @keyframes status-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes progress-shine {
+      to { transform: translateX(100%); }
+    }
+
+    @keyframes tab-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateX(28px) scale(.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes toast-out {
+      to { opacity: 0; transform: translateX(30px) scale(.96); }
+    }
+
+    @keyframes toast-timer {
+      to { transform: scaleX(0); }
+    }
+
+    @keyframes shimmer {
+      to { transform: translateX(100%); }
+    }
+
+    @keyframes row-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1000px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 34px;
+      }
+
+      .hero {
+        padding-top: calc(var(--nav-h) + 80px);
+      }
+
+      .hero-art {
+        min-height: 360px;
+      }
+
+      .cards-grid,
+      .gallery-grid,
+      .skeleton-grid,
+      .loaded-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .glass-card:last-child,
+      .skeleton-card:last-child,
+      .loaded-card:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --nav-h: 66px;
+      }
+
+      .container {
+        width: min(100% - 28px, 1180px);
+      }
+
+      .brand-name {
+        font-size: 15px;
+      }
+
+      .desktop-nav {
+        display: none;
+      }
+
+      .header-actions {
+        margin-left: auto;
+      }
+
+      .burger {
+        display: inline-grid;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: calc(var(--nav-h) + 64px);
+        padding-bottom: 60px;
+      }
+
+      .hero h1 {
+        font-size: clamp(50px, 19vw, 78px);
+      }
+
+      .hero-art {
+        min-height: 300px;
+      }
+
+      .glass-object {
+        width: min(280px, 78vw);
+      }
+
+      .glass-object::after {
+        font-size: 64px;
+      }
+
+      .showcase {
+        padding: 44px 0;
+      }
+
+      .section-head {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .section-index {
+        padding-top: 0;
+      }
+
+      .demo-panel {
+        border-radius: 20px;
+      }
+
+      .demo-grid,
+      .form-grid,
+      .choice-grid,
+      .switch-list,
+      .table-tools {
+        grid-template-columns: 1fr;
+      }
+
+      .span-2 {
+        grid-column: auto;
+      }
+
+      .cards-grid,
+      .gallery-grid,
+      .skeleton-grid,
+      .loaded-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .glass-card:last-child,
+      .skeleton-card:last-child,
+      .loaded-card:last-child {
+        grid-column: auto;
+      }
+
+      .file-preview {
+        grid-template-columns: 78px minmax(0, 1fr);
+      }
+
+      .file-preview img {
+        width: 78px;
+        height: 64px;
+      }
+
+      .file-preview .icon-button {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .theme-label {
+        display: none;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .component-count {
+        width: 100%;
+      }
+
+      .tooltip-buttons {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .tooltip-buttons .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+
+      .skeleton-shape::after,
+      .progress-bar::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand" href="#top" aria-label="Scandi UI — на главную">
+        <span class="brand-mark" aria-hidden="true">S/</span>
+        <span class="brand-name">Scandi UI</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Основная навигация">
+        <a class="nav-link" data-group="basic" href="#buttons">Основы</a>
+        <a class="nav-link" data-group="content" href="#cards">Контент</a>
+        <a class="nav-link" data-group="feedback" href="#modal">Обратная связь</a>
+        <a class="nav-link" data-group="advanced" href="#tabs">Дополнительно</a>
+        <details class="component-menu" id="componentMenu">
+          <summary>Все компоненты</summary>
+          <div class="component-list">
+            <a href="#buttons">01 · Кнопки</a>
+            <a href="#inputs">02 · Поля ввода</a>
+            <a href="#form">03 · Форма</a>
+            <a href="#choices">04 · Выбор</a>
+            <a href="#cards">05 · Карточки</a>
+            <a href="#gallery">06 · Галерея</a>
+            <a href="#modal">07 · Модальное окно</a>
+            <a href="#slider">08 · Слайдер</a>
+            <a href="#progress">09 · Прогресс</a>
+            <a href="#tabs">10 · Вкладки</a>
+            <a href="#accordion">11 · Аккордеон</a>
+            <a href="#tooltips">12 · Подсказки</a>
+            <a href="#toasts">13 · Уведомления</a>
+            <a href="#select">14 · Выпадающий список</a>
+            <a href="#switches">15 · Переключатели</a>
+            <a href="#tags">16 · Метки и теги</a>
+            <a href="#skeleton">17 · Skeleton</a>
+            <a href="#upload">18 · Загрузка файлов</a>
+            <a href="#table">19 · Таблица</a>
+            <a href="#navbar-demo">20 · Navbar</a>
+          </div>
+        </details>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Переключить цветовую тему">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+          <span class="sr-only theme-label">Переключить тему</span>
+        </button>
+        <button class="icon-button burger" id="burgerButton" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Мобильная навигация" aria-hidden="true">
+    <a href="#buttons"><span>01</span>Кнопки</a>
+    <a href="#inputs"><span>02</span>Поля ввода</a>
+    <a href="#form"><span>03</span>Форма</a>
+    <a href="#choices"><span>04</span>Чекбоксы и радиокнопки</a>
+    <a href="#cards"><span>05</span>Карточки</a>
+    <a href="#gallery"><span>06</span>Галерея</a>
+    <a href="#modal"><span>07</span>Модальное окно</a>
+    <a href="#slider"><span>08</span>Слайдер</a>
+    <a href="#progress"><span>09</span>Полоса загрузки</a>
+    <a href="#tabs"><span>10</span>Вкладки</a>
+    <a href="#accordion"><span>11</span>Аккордеон</a>
+    <a href="#tooltips"><span>12</span>Всплывающие подсказки</a>
+    <a href="#toasts"><span>13</span>Toast-уведомления</a>
+    <a href="#select"><span>14</span>Выпадающий список</a>
+    <a href="#switches"><span>15</span>Переключатели</a>
+    <a href="#tags"><span>16</span>Метки и теги</a>
+    <a href="#skeleton"><span>17</span>Skeleton-загрузка</a>
+    <a href="#upload"><span>18</span>Загрузка файлов</a>
+    <a href="#table"><span>19</span>Интерактивная таблица</a>
+    <a href="#navbar-demo"><span>20</span>Адаптивный navbar</a>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="eyebrow">Интерактивная библиотека интерфейса</p>
+          <h1 id="heroTitle">Scandi<br><span>UI Kit.</span></h1>
+          <p class="hero-copy">Чистая северная эстетика, стеклянные поверхности и точечный неон. Исследуйте состояния, анимации и доступное поведение компонентов.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#buttons">Открыть витрину <span aria-hidden="true">↓</span></a>
+            <div class="component-count"><strong>20</strong> компонентов · Pure HTML/CSS/JS</div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orb orb-one"></div>
+          <div class="orb orb-two"></div>
+          <div class="glass-object"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="showcase" id="buttons" data-group="basic" aria-labelledby="buttonsTitle">
+        <div class="section-head">
+          <div class="section-index">01 / 20</div>
+          <div>
+            <h2 id="buttonsTitle">Кнопки</h2>
+            <p>Основные действия и их состояния: наведение, нажатие, пульсация и блокировка.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Neon pulse + glow</span>
+              <span class="tech-note">transform · box-shadow · keyframes</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <p class="demo-title">Интерактивные варианты</p>
+          <div class="demo-row">
+            <button class="btn" type="button">Основная</button>
+            <button class="btn btn-secondary" type="button">Вторичная</button>
+            <button class="btn btn-ghost" type="button"><span aria-hidden="true">✦</span> С иконкой</button>
+            <button class="btn is-hover" type="button">Hover</button>
+            <button class="btn is-active" type="button">Active</button>
+            <button class="btn" type="button" disabled>Disabled</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="inputs" data-group="basic" aria-labelledby="inputsTitle">
+        <div class="section-head">
+          <div class="section-index">02 / 20</div>
+          <div>
+            <h2 id="inputsTitle">Поля ввода</h2>
+            <p>Поля с постоянными подписями, фокусом, проверкой значения и управлением видимостью пароля.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Focus glow + validation</span>
+              <span class="tech-note">focus-visible · border-color · aria-describedby</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <p class="demo-title">Попробуйте ввести данные и снять фокус</p>
+          <div class="demo-grid" id="inputDemo">
+            <div class="field">
+              <label for="demoName">Имя</label>
+              <input class="control demo-validate" id="demoName" type="text" placeholder="Например, Анна" data-rule="name" aria-describedby="demoNameMessage">
+              <p class="field-message" id="demoNameMessage">Минимум 2 символа</p>
+            </div>
+            <div class="field">
+              <label for="demoEmail">Электронная почта</label>
+              <input class="control demo-validate" id="demoEmail" type="email" placeholder="hello@example.ru" data-rule="email" aria-describedby="demoEmailMessage">
+              <p class="field-message" id="demoEmailMessage">Проверим формат после ввода</p>
+            </div>
+            <div class="field">
+              <label for="demoPassword">Пароль</label>
+              <div class="input-wrap">
+                <input class="control password-control demo-validate" id="demoPassword" type="password" placeholder="Не менее 6 символов" data-rule="password" aria-describedby="demoPasswordMessage">
+                <button class="password-toggle" type="button" data-password-target="demoPassword" aria-label="Показать пароль">◉</button>
+              </div>
+              <p class="field-message" id="demoPasswordMessage">Не менее 6 символов</p>
+            </div>
+            <div class="field">
+              <label for="demoDisabled">Отключённое поле</label>
+              <input class="control" id="demoDisabled" type="text" value="Недоступно для редактирования" disabled>
+              <p class="field-message">Состояние disabled</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="form" data-group="basic" aria-labelledby="formTitle">
+        <div class="section-head">
+          <div class="section-index">03 / 20</div>
+          <div>
+            <h2 id="formTitle">Форма обратной связи</h2>
+            <p>Локальная форма с проверкой обязательных полей, фокусом на первой ошибке и статусом успеха.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Inline validation</span>
+              <span class="tech-note">constraint logic · aria-live · focus management</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <form id="feedbackForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="feedbackName">Имя *</label>
+                <input class="control" id="feedbackName" name="name" type="text" autocomplete="name" aria-describedby="feedbackNameError">
+                <p class="field-message" id="feedbackNameError"></p>
+              </div>
+              <div class="field">
+                <label for="feedbackEmail">Электронная почта *</label>
+                <input class="control" id="feedbackEmail" name="email" type="email" autocomplete="email" aria-describedby="feedbackEmailError">
+                <p class="field-message" id="feedbackEmailError"></p>
+              </div>
+              <div class="field span-2">
+                <label for="feedbackTopic">Тема</label>
+                <select class="control" id="feedbackTopic" name="topic">
+                  <option value="">Выберите тему</option>
+                  <option>Дизайн компонента</option>
+                  <option>Анимация</option>
+                  <option>Доступность</option>
+                </select>
+                <p class="field-message">Поле необязательно</p>
+              </div>
+              <div class="field span-2">
+                <label for="feedbackMessage">Сообщение *</label>
+                <textarea class="control" id="feedbackMessage" name="message" aria-describedby="feedbackMessageError"></textarea>
+                <p class="field-message" id="feedbackMessageError"></p>
+              </div>
+              <div class="field span-2">
+                <label class="custom-choice">
+                  <input id="feedbackConsent" name="consent" type="checkbox" aria-describedby="feedbackConsentError">
+                  <span class="choice-mark" aria-hidden="true"></span>
+                  <span>Согласен на локальную обработку демонстрационных данных *</span>
+                </label>
+                <p class="field-message" id="feedbackConsentError"></p>
+              </div>
+              <div class="span-2 demo-row">
+                <button class="btn" type="submit">Проверить и отправить</button>
+                <p class="form-status" id="formStatus" aria-live="polite"></p>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="showcase" id="choices" data-group="basic" aria-labelledby="choicesTitle">
+        <div class="section-head">
+          <div class="section-index">04 / 20</div>
+          <div>
+            <h2 id="choicesTitle">Чекбоксы и радиокнопки</h2>
+            <p>Кастомная геометрия поверх доступных нативных элементов управления.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Fill + neon indicator</span>
+              <span class="tech-note">input:checked · pseudo-elements · keyboard input</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="choice-grid">
+            <fieldset class="choice-group">
+              <legend class="demo-title">Чекбоксы</legend>
+              <label class="custom-choice"><input type="checkbox"><span class="choice-mark"></span><span>Обычный</span></label>
+              <label class="custom-choice"><input type="checkbox" checked><span class="choice-mark"></span><span>Выбранный</span></label>
+              <label class="custom-choice"><input type="checkbox" disabled><span class="choice-mark"></span><span>Отключённый</span></label>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend class="demo-title">Радиокнопки</legend>
+              <label class="custom-choice radio"><input type="radio" name="radioDemo" checked><span class="choice-mark"></span><span>Север</span></label>
+              <label class="custom-choice radio"><input type="radio" name="radioDemo"><span class="choice-mark"></span><span>Юг</span></label>
+              <label class="custom-choice radio"><input type="radio" name="radioDisabled" disabled><span class="choice-mark"></span><span>Недоступно</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="cards" data-group="content" aria-labelledby="cardsTitle">
+        <div class="section-head">
+          <div class="section-index">05 / 20</div>
+          <div>
+            <h2 id="cardsTitle">Стеклянные карточки</h2>
+            <p>Контентные поверхности с размытой подложкой, мягким объёмом и динамическим свечением.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Glassmorphism</span>
+              <span class="tech-note">backdrop-filter · hover-lift · layered glow</span>
+            </div>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <article class="glass-card">
+            <span class="card-kicker">01 · BALANCE</span>
+            <h3>Спокойный ритм</h3>
+            <p>Воздух, контраст и ровная сетка удерживают внимание на содержании.</p>
+            <button class="btn btn-secondary" type="button">Подробнее</button>
+          </article>
+          <article class="glass-card" style="--card-accent: rgba(91,141,239,.22)">
+            <span class="card-kicker">02 · LIGHT</span>
+            <h3>Холодный свет</h3>
+            <p>Бирюзовый акцент показывает интерактивность без визуального шума.</p>
+            <button class="btn btn-secondary" type="button">Подробнее</button>
+          </article>
+          <article class="glass-card" style="--card-accent: rgba(139,111,255,.2)">
+            <span class="card-kicker">03 · DEPTH</span>
+            <h3>Мягкая глубина</h3>
+            <p>Стеклянный слой отделяет компонент от фоновой композиции.</p>
+            <button class="btn btn-secondary" type="button">Подробнее</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="showcase" id="gallery" data-group="content" aria-labelledby="galleryTitle">
+        <div class="section-head">
+          <div class="section-index">06 / 20</div>
+          <div>
+            <h2 id="galleryTitle">Галерея</h2>
+            <p>Северные пейзажи с ленивой загрузкой, внутренним увеличением и проявляющимися подписями.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Zoom + glow</span>
+              <span class="tech-note">object-fit · overflow clip · gradient overlay</span>
+            </div>
+          </div>
+        </div>
+        <div class="gallery-grid">
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/35918800/pexels-photo-35918800.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Зимний норвежский фьорд между снежными горами" loading="lazy">
+            <figcaption>Фьорд · Норвегия</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/28550195/pexels-photo-28550195.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Спокойное озеро и лес в Финляндии" loading="lazy">
+            <figcaption>Озеро · Финляндия</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/16721169/pexels-photo-16721169.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Замёрзшая вода в окружении северных гор" loading="lazy">
+            <figcaption>Лёд · Север</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/29687498/pexels-photo-29687498.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Деревянный пирс у заснеженного фьорда" loading="lazy">
+            <figcaption>Пирс · Тромсё</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/18654630/pexels-photo-18654630.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Отражение зелёного леса в озере" loading="lazy">
+            <figcaption>Лес · Отражение</figcaption>
+          </figure>
+          <figure class="gallery-item">
+            <img src="https://images.pexels.com/photos/28233192/pexels-photo-28233192.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="Вид сверху на финское озеро среди леса" loading="lazy">
+            <figcaption>Лейкленд · Вид сверху</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="showcase" id="modal" data-group="feedback" aria-labelledby="modalTitle">
+        <div class="section-head">
+          <div class="section-index">07 / 20</div>
+          <div>
+            <h2 id="modalTitle">Модальное окно</h2>
+            <p>Диалог с блокировкой фона, замкнутым клавиатурным фокусом и четырьмя способами закрытия.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Opacity + scale</span>
+              <span class="tech-note">dialog semantics · backdrop blur · focus trap</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <button class="btn" id="openModal" type="button">Открыть модальное окно</button>
+        </div>
+      </section>
+
+      <section class="showcase" id="slider" data-group="feedback" aria-labelledby="sliderTitle">
+        <div class="section-head">
+          <div class="section-index">08 / 20</div>
+          <div>
+            <h2 id="sliderTitle">Слайдер</h2>
+            <p>Функциональный диапазон с точным значением и динамически окрашенным треком.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Dynamic fill</span>
+              <span class="tech-note">range input · CSS custom property · live value</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="range-shell">
+            <div class="range-head">
+              <label for="rangeDemo"><strong>Интенсивность эффекта</strong></label>
+              <output class="range-value" id="rangeValue" for="rangeDemo">50</output>
+            </div>
+            <input class="range" id="rangeDemo" type="range" min="0" max="100" step="1" value="50">
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="progress" data-group="feedback" aria-labelledby="progressTitle">
+        <div class="section-head">
+          <div class="section-index">09 / 20</div>
+          <div>
+            <h2 id="progressTitle">Полоса загрузки</h2>
+            <p>Демонстрационный прогресс запускается при открытии страницы и повторяется по кнопке.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Gradient progress</span>
+              <span class="tech-note">requestAnimationFrame · aria-valuenow · timer reset</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="progress-shell">
+            <div class="progress-meta">
+              <span class="progress-status" id="progressStatus">Загрузка…</span>
+              <span class="progress-number" id="progressNumber">0%</span>
+            </div>
+            <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Демонстрационная загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div><button class="btn btn-secondary" id="restartProgress" type="button">Запустить снова</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="tabs" data-group="advanced" aria-labelledby="tabsTitle">
+        <div class="section-head">
+          <div class="section-index">10 / 20</div>
+          <div>
+            <h2 id="tabsTitle">Вкладки</h2>
+            <p>Компактная навигация между связанными панелями с поддержкой стрелок, Home и End.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Sliding indicator</span>
+              <span class="tech-note">ARIA tabs · transform · crossfade</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="tabs" id="tabsDemo">
+            <div class="tab-list" role="tablist" aria-label="Информация о компоненте">
+              <button class="tab" id="tab-description" type="button" role="tab" aria-selected="true" aria-controls="panel-description" tabindex="0">Описание</button>
+              <button class="tab" id="tab-specs" type="button" role="tab" aria-selected="false" aria-controls="panel-specs" tabindex="-1">Характеристики</button>
+              <button class="tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="panel-code" tabindex="-1">Пример кода</button>
+              <span class="tab-indicator" aria-hidden="true"></span>
+            </div>
+            <div class="tab-panel" id="panel-description" role="tabpanel" aria-labelledby="tab-description">
+              <h3>Спокойная навигация</h3>
+              <p>Вкладки помогают переключать контекст без перезагрузки страницы и сохраняют устойчивую структуру блока.</p>
+            </div>
+            <div class="tab-panel" id="panel-specs" role="tabpanel" aria-labelledby="tab-specs" hidden>
+              <h3>Точные параметры</h3>
+              <p>Три панели, один активный элемент, управление мышью и клавиатурой, синхронизированные ARIA-атрибуты.</p>
+            </div>
+            <div class="tab-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+              <div class="code-block">&lt;button role="tab" aria-selected="true"&gt;Описание&lt;/button&gt;</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="accordion" data-group="advanced" aria-labelledby="accordionTitle">
+        <div class="section-head">
+          <div class="section-index">11 / 20</div>
+          <div>
+            <h2 id="accordionTitle">Аккордеон</h2>
+            <p>Ответы раскрываются по одному, а открытый пункт можно закрыть повторным нажатием.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Smooth expand</span>
+              <span class="tech-note">grid-template-rows · aria-expanded · icon rotate</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="accordion" id="accordionDemo">
+            <article class="accordion-item is-open">
+              <h3><button class="accordion-trigger" type="button" aria-expanded="true" aria-controls="answer-1">Что такое Scandi UI?<span class="accordion-icon" aria-hidden="true">⌄</span></button></h3>
+              <div class="accordion-content" id="answer-1"><div class="accordion-inner"><p>Это демонстрационная библиотека с северной визуальной системой, чистой сеткой и сдержанными интерактивными эффектами.</p></div></div>
+            </article>
+            <article class="accordion-item">
+              <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="answer-2">Нужна ли сборка?<span class="accordion-icon" aria-hidden="true">⌄</span></button></h3>
+              <div class="accordion-content" id="answer-2"><div class="accordion-inner"><p>Нет. Вся разметка, стили и логика находятся в одном HTML-файле.</p></div></div>
+            </article>
+            <article class="accordion-item">
+              <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="answer-3">Поддерживается ли клавиатура?<span class="accordion-icon" aria-hidden="true">⌄</span></button></h3>
+              <div class="accordion-content" id="answer-3"><div class="accordion-inner"><p>Да. Интерактивные компоненты имеют видимый фокус и предусмотренные клавиатурные сценарии.</p></div></div>
+            </article>
+            <article class="accordion-item">
+              <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="answer-4">Что происходит при reduced motion?<span class="accordion-icon" aria-hidden="true">⌄</span></button></h3>
+              <div class="accordion-content" id="answer-4"><div class="accordion-inner"><p>Пульсация и shimmer отключаются, а переходы становятся практически мгновенными.</p></div></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="tooltips" data-group="advanced" aria-labelledby="tooltipsTitle">
+        <div class="section-head">
+          <div class="section-index">12 / 20</div>
+          <div>
+            <h2 id="tooltipsTitle">Всплывающие подсказки</h2>
+            <p>Позиция рассчитывается относительно кнопки и автоматически остаётся внутри окна браузера.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Tooltip scale</span>
+              <span class="tech-note">fixed positioning · focus/hover · viewport clamp</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel tooltip-demo">
+          <div class="tooltip-buttons">
+            <button class="btn btn-secondary tooltip-target" type="button" data-tooltip="Подсказка над элементом" data-side="top" aria-describedby="floatingTooltip">Сверху</button>
+            <button class="btn btn-secondary tooltip-target" type="button" data-tooltip="Подсказка под элементом" data-side="bottom" aria-describedby="floatingTooltip">Снизу</button>
+            <button class="btn btn-secondary tooltip-target" type="button" data-tooltip="Подсказка слева" data-side="left" aria-describedby="floatingTooltip">Слева</button>
+            <button class="btn btn-secondary tooltip-target" type="button" data-tooltip="Подсказка справа" data-side="right" aria-describedby="floatingTooltip">Справа</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="toasts" data-group="advanced" aria-labelledby="toastsTitle">
+        <div class="section-head">
+          <div class="section-index">13 / 20</div>
+          <div>
+            <h2 id="toastsTitle">Toast-уведомления</h2>
+            <p>Стек из трёх уведомлений с ручным закрытием, паузой при наведении и автозакрытием.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Slide-in + timer</span>
+              <span class="tech-note">stack · aria-live · hover pause</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-row">
+            <button class="btn btn-secondary toast-demo-button" type="button" data-toast-type="success">Успех</button>
+            <button class="btn btn-secondary toast-demo-button" type="button" data-toast-type="info">Информация</button>
+            <button class="btn btn-secondary toast-demo-button" type="button" data-toast-type="warning">Предупреждение</button>
+            <button class="btn btn-danger toast-demo-button" type="button" data-toast-type="error">Ошибка</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="select" data-group="advanced" aria-labelledby="selectTitle">
+        <div class="section-head">
+          <div class="section-index">14 / 20</div>
+          <div>
+            <h2 id="selectTitle">Выпадающий список</h2>
+            <p>Кастомный listbox с выбором мышью, стрелками, Enter, Space и закрытием по Escape.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Opacity + translate</span>
+              <span class="tech-note">ARIA listbox · keyboard navigation · click outside</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="custom-select" id="customSelect">
+            <span class="field-label" id="selectLabel">Направление дизайна</span>
+            <button class="select-trigger" id="selectTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="selectLabel selectedOption">
+              <span id="selectedOption">Северный минимализм</span>
+              <span class="select-arrow" aria-hidden="true">⌄</span>
+            </button>
+            <div class="select-options" id="selectOptions" role="listbox" tabindex="-1" aria-labelledby="selectLabel">
+              <div class="select-option" id="option-1" role="option" aria-selected="true" data-value="Северный минимализм">Северный минимализм</div>
+              <div class="select-option" id="option-2" role="option" aria-selected="false" data-value="Стеклянные поверхности">Стеклянные поверхности</div>
+              <div class="select-option" id="option-3" role="option" aria-selected="false" data-value="Холодный неон">Холодный неон</div>
+              <div class="select-option" id="option-4" role="option" aria-selected="false" data-value="Монохромная типографика">Монохромная типографика</div>
+              <div class="select-option" id="option-5" role="option" aria-selected="false" data-value="Сверхдлинный вариант для проверки устойчивости компонента">Сверхдлинный вариант для проверки устойчивости компонента</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="switches" data-group="advanced" aria-labelledby="switchesTitle">
+        <div class="section-head">
+          <div class="section-index">15 / 20</div>
+          <div>
+            <h2 id="switchesTitle">Переключатели</h2>
+            <p>Бинарные настройки с плавным индикатором, текстовым статусом и состоянием disabled.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Toggle slide + glow</span>
+              <span class="tech-note">role=switch · aria-checked · pseudo-element</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="switch-list">
+            <div class="switch-row"><span><strong>Уведомления</strong><small class="switch-status">Выключено</small></span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Уведомления"></button></div>
+            <div class="switch-row"><span><strong>Автосохранение</strong><small class="switch-status">Включено</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Автосохранение"></button></div>
+            <div class="switch-row"><span><strong>Анимации</strong><small class="switch-status">Включено</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Анимации"></button></div>
+            <div class="switch-row"><span><strong>Недоступная опция</strong><small>Отключена системой</small></span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Недоступная опция" disabled></button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="tags" data-group="advanced" aria-labelledby="tagsTitle">
+        <div class="section-head">
+          <div class="section-index">16 / 20</div>
+          <div>
+            <h2 id="tagsTitle">Метки и теги</h2>
+            <p>Компактные статусы и удаляемые фильтры с возможностью восстановить исходный набор.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Scale-out</span>
+              <span class="tech-note">color coding · DOM update · transform</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel demo-stack">
+          <div class="badge-row">
+            <span class="badge success">Активен</span>
+            <span class="badge info">Новый</span>
+            <span class="badge warning">Проверка</span>
+            <span class="badge danger">Ошибка</span>
+          </div>
+          <p class="demo-title">Удаляемые теги</p>
+          <div class="tag-list" id="tagList"></div>
+          <div><button class="btn btn-secondary" id="restoreTags" type="button">Восстановить теги</button></div>
+        </div>
+      </section>
+
+      <section class="showcase" id="skeleton" data-group="advanced" aria-labelledby="skeletonTitle">
+        <div class="section-head">
+          <div class="section-index">17 / 20</div>
+          <div>
+            <h2 id="skeletonTitle">Skeleton-загрузка</h2>
+            <p>Световой shimmer имитирует загрузку карточек и через 1,5 секунды уступает место содержимому.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Shimmer</span>
+              <span class="tech-note">gradient animation · timer reset · reduced motion</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel demo-stack">
+          <div class="skeleton-grid" id="skeletonGrid" aria-label="Загрузка карточек">
+            <div class="skeleton-card"><div class="skeleton-shape skeleton-image"></div><div class="skeleton-shape skeleton-line"></div><div class="skeleton-shape skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-shape skeleton-image"></div><div class="skeleton-shape skeleton-line"></div><div class="skeleton-shape skeleton-line short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-shape skeleton-image"></div><div class="skeleton-shape skeleton-line"></div><div class="skeleton-shape skeleton-line short"></div></div>
+          </div>
+          <div class="loaded-grid" id="loadedGrid" hidden>
+            <div class="loaded-card"><strong>Токены цвета</strong><span>Согласованная палитра двух тем.</span></div>
+            <div class="loaded-card"><strong>Сетка и ритм</strong><span>Отступы кратны базовому шагу.</span></div>
+            <div class="loaded-card"><strong>Мягкое движение</strong><span>Единая кривая анимации.</span></div>
+          </div>
+          <div><button class="btn btn-secondary" id="restartSkeleton" type="button">Повторить загрузку</button></div>
+          <p class="sr-only" id="skeletonStatus" aria-live="polite">Карточки загружаются</p>
+        </div>
+      </section>
+
+      <section class="showcase" id="upload" data-group="advanced" aria-labelledby="uploadTitle">
+        <div class="section-head">
+          <div class="section-index">18 / 20</div>
+          <div>
+            <h2 id="uploadTitle">Загрузка файлов</h2>
+            <p>Локальный выбор изображения, drag-and-drop, проверка типа и размера, предпросмотр без отправки.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Dropzone glow</span>
+              <span class="tech-note">File API · Object URL · drag events</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <input class="sr-only" id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <span>
+              <span class="dropzone-icon" aria-hidden="true">⇧</span>
+              <strong>Перетащите изображение или выберите файл</strong>
+              <small>PNG, JPEG или WebP · не более 5 МБ</small>
+            </span>
+          </label>
+          <p class="upload-message" id="uploadMessage" aria-live="polite"></p>
+          <div class="file-preview" id="filePreview" hidden>
+            <img id="previewImage" alt="Предпросмотр выбранного изображения">
+            <div class="file-meta">
+              <span class="file-name" id="fileName"></span>
+              <span class="file-size" id="fileSize"></span>
+            </div>
+            <button class="icon-button" id="removeFile" type="button" aria-label="Удалить выбранный файл">×</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="table" data-group="advanced" aria-labelledby="tableTitle">
+        <div class="section-head">
+          <div class="section-index">19 / 20</div>
+          <div>
+            <h2 id="tableTitle">Интерактивная таблица</h2>
+            <p>Живой поиск, фильтрация по статусу и сортировка по названию, версии или дате.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Live data update</span>
+              <span class="tech-note">filter · stable sort · animated rows</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div class="table-tools">
+            <div class="field">
+              <label for="tableSearch">Поиск по компоненту</label>
+              <input class="control" id="tableSearch" type="search" placeholder="Например, кнопки">
+            </div>
+            <div class="field">
+              <label for="tableStatus">Статус</label>
+              <select class="control" id="tableStatus">
+                <option value="all">Все статусы</option>
+                <option value="Стабилен">Стабилен</option>
+                <option value="Новый">Новый</option>
+                <option value="Проверка">Проверка</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="resetTable" type="button">Сбросить</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Демонстрационные компоненты UI Kit</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><button class="sort-button" type="button" data-sort="name">Компонент <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+                  <th scope="col">Категория</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col"><button class="sort-button" type="button" data-sort="version">Версия <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button class="sort-button" type="button" data-sort="date">Обновлено <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+            <div class="empty-state" id="tableEmpty" hidden>Ничего не найдено</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="showcase" id="navbar-demo" data-group="advanced" aria-labelledby="navbarTitle">
+        <div class="section-head">
+          <div class="section-index">20 / 20</div>
+          <div>
+            <h2 id="navbarTitle">Адаптивный navbar</h2>
+            <p>Компонент работает в верхней части страницы: закрепляется, меняет фон при прокрутке и превращается в бургер.</p>
+            <div class="effect-row">
+              <span class="effect-label">Эффект · Sticky blur + burger morph</span>
+              <span class="tech-note">position: fixed · backdrop-filter · aria-expanded</span>
+            </div>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <p>Уменьшите окно браузера до ширины менее 768 px, чтобы проверить мобильную навигацию. Меню закрывается по ссылке, клику вне панели и клавише Escape.</p>
+          <a class="btn btn-secondary" href="#top">Вернуться к navbar ↑</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Scandi UI</strong> · интерактивная витрина компонентов</p>
+      <p class="footer-tech">Pure HTML · CSS · JavaScript · 20 components</p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDescription">
+      <button class="icon-button modal-close" id="closeModal" type="button" aria-label="Закрыть модальное окно">×</button>
+      <p class="eyebrow">Демонстрация диалога</p>
+      <h3 id="dialogTitle">Северное спокойствие</h3>
+      <p id="dialogDescription">Модальное окно появилось через сочетание opacity и scale. Фокус останется внутри до закрытия.</p>
+      <button class="btn" id="modalAction" type="button">Понятно, закрыть</button>
+    </div>
+  </div>
+
+  <div class="floating-tooltip" id="floatingTooltip" role="tooltip"></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+      var body = document.body;
+      var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function safeStoreTheme(value) {
+        try {
+          localStorage.setItem("scandi-theme", value);
+        } catch (error) {
+          /* Настройка останется активной до перезагрузки. */
+        }
+      }
+
+      var themeToggle = document.getElementById("themeToggle");
+      var themeIcon = themeToggle.querySelector(".theme-icon");
+
+      function syncThemeButton() {
+        var isDark = root.dataset.theme === "dark";
+        themeIcon.textContent = isDark ? "☀" : "☾";
+        themeToggle.setAttribute("aria-label", isDark ? "Включить светлую тему" : "Включить тёмную тему");
+      }
+
+      themeToggle.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        safeStoreTheme(next);
+        syncThemeButton();
+      });
+      syncThemeButton();
+
+      var siteHeader = document.getElementById("siteHeader");
+      function updateHeader() {
+        siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
+      }
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+
+      var burgerButton = document.getElementById("burgerButton");
+      var mobileMenu = document.getElementById("mobileMenu");
+
+      function setMobileMenu(open) {
+        burgerButton.setAttribute("aria-expanded", String(open));
+        burgerButton.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+        mobileMenu.setAttribute("aria-hidden", String(!open));
+        mobileMenu.classList.toggle("is-open", open);
+        body.classList.toggle("no-scroll", open);
+        if (open) {
+          window.setTimeout(function () {
+            var firstLink = mobileMenu.querySelector("a");
+            if (firstLink) firstLink.focus();
+          }, 50);
+        }
+      }
+
+      burgerButton.addEventListener("click", function () {
+        setMobileMenu(burgerButton.getAttribute("aria-expanded") !== "true");
+      });
+
+      mobileMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () { setMobileMenu(false); });
+      });
+
+      document.addEventListener("click", function (event) {
+        if (burgerButton.getAttribute("aria-expanded") === "true" &&
+            !mobileMenu.contains(event.target) &&
+            !burgerButton.contains(event.target)) {
+          setMobileMenu(false);
+        }
+      });
+
+      var componentMenu = document.getElementById("componentMenu");
+      componentMenu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () { componentMenu.open = false; });
+      });
+
+      var groupLinks = Array.from(document.querySelectorAll(".nav-link[data-group]"));
+      var observedSections = Array.from(document.querySelectorAll(".showcase[data-group]"));
+      if ("IntersectionObserver" in window) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          var visible = entries.filter(function (entry) { return entry.isIntersecting; })
+            .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+          if (!visible) return;
+          var activeGroup = visible.target.dataset.group;
+          groupLinks.forEach(function (link) {
+            link.classList.toggle("is-active", link.dataset.group === activeGroup);
+          });
+        }, { rootMargin: "-25% 0px -55% 0px", threshold: [0, .2, .5] });
+        observedSections.forEach(function (section) { sectionObserver.observe(section); });
+      }
+
+      document.querySelectorAll(".gallery-item img").forEach(function (image) {
+        image.addEventListener("error", function () {
+          image.closest(".gallery-item").classList.add("has-error");
+        });
+      });
+
+      function emailIsValid(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(value);
+      }
+
+      var demoRules = {
+        name: function (value) { return value.trim().length >= 2 ? "" : "Введите минимум 2 символа"; },
+        email: function (value) { return emailIsValid(value.trim()) ? "" : "Укажите корректную электронную почту"; },
+        password: function (value) { return value.length >= 6 ? "" : "Пароль должен содержать минимум 6 символов"; }
+      };
+
+      document.querySelectorAll(".demo-validate").forEach(function (input) {
+        var touched = false;
+        function validateDemo() {
+          var error = demoRules[input.dataset.rule](input.value);
+          var message = document.getElementById(input.getAttribute("aria-describedby"));
+          input.classList.toggle("is-invalid", Boolean(error));
+          input.classList.toggle("is-valid", !error && input.value.length > 0);
+          message.textContent = error || (input.value.length > 0 ? "Значение корректно" : "");
+          message.className = "field-message " + (error ? "error" : input.value.length > 0 ? "success" : "");
+        }
+        input.addEventListener("blur", function () {
+          touched = true;
+          validateDemo();
+        });
+        input.addEventListener("input", function () {
+          if (touched) validateDemo();
+        });
+      });
+
+      document.querySelectorAll("[data-password-target]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var input = document.getElementById(button.dataset.passwordTarget);
+          var show = input.type === "password";
+          input.type = show ? "text" : "password";
+          button.textContent = show ? "◌" : "◉";
+          button.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+          input.focus();
+        });
+      });
+
+      var feedbackForm = document.getElementById("feedbackForm");
+      var formStatus = document.getElementById("formStatus");
+      var feedbackFields = {
+        feedbackName: {
+          message: "feedbackNameError",
+          validate: function (element) { return element.value.trim().length >= 2 ? "" : "Введите имя: минимум 2 символа"; }
+        },
+        feedbackEmail: {
+          message: "feedbackEmailError",
+          validate: function (element) { return emailIsValid(element.value.trim()) ? "" : "Укажите корректную электронную почту"; }
+        },
+        feedbackMessage: {
+          message: "feedbackMessageError",
+          validate: function (element) { return element.value.trim().length >= 10 ? "" : "Введите сообщение: минимум 10 символов"; }
+        },
+        feedbackConsent: {
+          message: "feedbackConsentError",
+          validate: function (element) { return element.checked ? "" : "Подтвердите согласие"; }
+        }
+      };
+
+      function validateFeedbackField(id) {
+        var config = feedbackFields[id];
+        var element = document.getElementById(id);
+        var message = document.getElementById(config.message);
+        var error = config.validate(element);
+        element.classList.toggle("is-invalid", Boolean(error));
+        element.classList.toggle("is-valid", !error && (element.type === "checkbox" ? element.checked : element.value.trim().length > 0));
+        element.setAttribute("aria-invalid", String(Boolean(error)));
+        message.textContent = error;
+        message.className = "field-message" + (error ? " error" : "");
+        return !error;
+      }
+
+      Object.keys(feedbackFields).forEach(function (id) {
+        var element = document.getElementById(id);
+        element.addEventListener(element.type === "checkbox" ? "change" : "blur", function () {
+          validateFeedbackField(id);
+        });
+        element.addEventListener(element.type === "checkbox" ? "change" : "input", function () {
+          if (element.getAttribute("aria-invalid") === "true") validateFeedbackField(id);
+        });
+      });
+
+      feedbackForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        formStatus.textContent = "";
+        formStatus.className = "form-status";
+        var invalid = Object.keys(feedbackFields).filter(function (id) {
+          return !validateFeedbackField(id);
+        });
+        if (invalid.length) {
+          document.getElementById(invalid[0]).focus();
+          formStatus.textContent = "Исправьте отмеченные поля.";
+          return;
+        }
+        formStatus.textContent = "Сообщение проверено и принято локально.";
+        formStatus.className = "form-status success";
+        feedbackForm.reset();
+        Object.keys(feedbackFields).forEach(function (id) {
+          var element = document.getElementById(id);
+          var message = document.getElementById(feedbackFields[id].message);
+          element.classList.remove("is-valid", "is-invalid");
+          element.removeAttribute("aria-invalid");
+          message.textContent = "";
+          message.className = "field-message";
+        });
+      });
+
+      var modalBackdrop = document.getElementById("modalBackdrop");
+      var openModalButton = document.getElementById("openModal");
+      var closeModalButton = document.getElementById("closeModal");
+      var modalAction = document.getElementById("modalAction");
+      var modalLastFocus = null;
+
+      function modalFocusable() {
+        return Array.from(modalBackdrop.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"))
+          .filter(function (element) { return !element.disabled; });
+      }
+
+      function openModal() {
+        modalLastFocus = document.activeElement;
+        modalBackdrop.classList.add("is-open");
+        modalBackdrop.setAttribute("aria-hidden", "false");
+        body.classList.add("no-scroll");
+        window.setTimeout(function () { closeModalButton.focus(); }, 30);
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("is-open");
+        modalBackdrop.setAttribute("aria-hidden", "true");
+        body.classList.remove("no-scroll");
+        if (modalLastFocus) modalLastFocus.focus();
+      }
+
+      openModalButton.addEventListener("click", openModal);
+      closeModalButton.addEventListener("click", closeModal);
+      modalAction.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", function (event) {
+        if (event.target === modalBackdrop) closeModal();
+      });
+
+      var range = document.getElementById("rangeDemo");
+      var rangeValue = document.getElementById("rangeValue");
+      function updateRange() {
+        var value = Number(range.value);
+        var percent = ((value - Number(range.min)) / (Number(range.max) - Number(range.min))) * 100;
+        rangeValue.value = String(value);
+        rangeValue.textContent = String(value);
+        range.style.setProperty("--range-fill", percent + "%");
+      }
+      range.addEventListener("input", updateRange);
+      updateRange();
+
+      var progressBar = document.getElementById("progressBar");
+      var progressTrack = document.getElementById("progressTrack");
+      var progressNumber = document.getElementById("progressNumber");
+      var progressStatus = document.getElementById("progressStatus");
+      var progressFrame = null;
+
+      function startProgress() {
+        if (progressFrame) cancelAnimationFrame(progressFrame);
+        progressStatus.textContent = "Загрузка…";
+        var duration = prefersReducedMotion.matches ? 1 : 2000;
+        var start = performance.now();
+        function tick(now) {
+          var ratio = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - ratio, 3);
+          var value = Math.round(eased * 100);
+          progressBar.style.width = value + "%";
+          progressNumber.textContent = value + "%";
+          progressTrack.setAttribute("aria-valuenow", String(value));
+          if (ratio < 1) {
+            progressFrame = requestAnimationFrame(tick);
+          } else {
+            progressFrame = null;
+            progressStatus.textContent = "Готово";
+          }
+        }
+        progressFrame = requestAnimationFrame(tick);
+      }
+      document.getElementById("restartProgress").addEventListener("click", startProgress);
+      startProgress();
+
+      var tabsDemo = document.getElementById("tabsDemo");
+      var tabList = tabsDemo.querySelector('[role="tablist"]');
+      var tabs = Array.from(tabsDemo.querySelectorAll('[role="tab"]'));
+      var tabIndicator = tabsDemo.querySelector(".tab-indicator");
+
+      function moveTabIndicator(tab) {
+        tabIndicator.style.width = tab.offsetWidth + "px";
+        tabIndicator.style.transform = "translateX(" + tab.offsetLeft + "px)";
+      }
+
+      function activateTab(tab, focus) {
+        tabs.forEach(function (item) {
+          var selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+          document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+        });
+        moveTabIndicator(tab);
+        if (focus) tab.focus();
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () { activateTab(tab, false); });
+      });
+
+      tabList.addEventListener("keydown", function (event) {
+        var current = tabs.indexOf(document.activeElement);
+        if (current < 0) return;
+        var next = current;
+        if (event.key === "ArrowRight") next = (current + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateTab(tabs[next], true);
+      });
+      window.addEventListener("resize", function () {
+        var activeTab = tabs.find(function (tab) { return tab.getAttribute("aria-selected") === "true"; });
+        if (activeTab) moveTabIndicator(activeTab);
+      });
+      moveTabIndicator(tabs[0]);
+
+      var accordionTriggers = document.querySelectorAll(".accordion-trigger");
+      accordionTriggers.forEach(function (trigger) {
+        trigger.addEventListener("click", function () {
+          var willOpen = trigger.getAttribute("aria-expanded") !== "true";
+          accordionTriggers.forEach(function (other) {
+            other.setAttribute("aria-expanded", "false");
+            other.closest(".accordion-item").classList.remove("is-open");
+          });
+          if (willOpen) {
+            trigger.setAttribute("aria-expanded", "true");
+            trigger.closest(".accordion-item").classList.add("is-open");
+          }
+        });
+      });
+
+      var floatingTooltip = document.getElementById("floatingTooltip");
+      var activeTooltipTarget = null;
+
+      function positionTooltip(target) {
+        var rect = target.getBoundingClientRect();
+        var tooltipRect = floatingTooltip.getBoundingClientRect();
+        var side = target.dataset.side || "top";
+        var gap = 10;
+        var top;
+        var left;
+        if (side === "bottom") {
+          top = rect.bottom + gap;
+          left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+        } else if (side === "left") {
+          top = rect.top + rect.height / 2 - tooltipRect.height / 2;
+          left = rect.left - tooltipRect.width - gap;
+        } else if (side === "right") {
+          top = rect.top + rect.height / 2 - tooltipRect.height / 2;
+          left = rect.right + gap;
+        } else {
+          top = rect.top - tooltipRect.height - gap;
+          left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+        }
+        var margin = 8;
+        if (top < margin) top = rect.bottom + gap;
+        if (top + tooltipRect.height > window.innerHeight - margin) top = Math.max(margin, rect.top - tooltipRect.height - gap);
+        left = Math.max(margin, Math.min(left, window.innerWidth - tooltipRect.width - margin));
+        floatingTooltip.style.top = Math.round(top) + "px";
+        floatingTooltip.style.left = Math.round(left) + "px";
+      }
+
+      function showTooltip(target) {
+        activeTooltipTarget = target;
+        floatingTooltip.textContent = target.dataset.tooltip;
+        floatingTooltip.classList.add("is-visible");
+        requestAnimationFrame(function () { positionTooltip(target); });
+      }
+
+      function hideTooltip(target) {
+        if (activeTooltipTarget !== target) return;
+        floatingTooltip.classList.remove("is-visible");
+        activeTooltipTarget = null;
+      }
+
+      document.querySelectorAll(".tooltip-target").forEach(function (target) {
+        target.addEventListener("mouseenter", function () { showTooltip(target); });
+        target.addEventListener("mouseleave", function () { hideTooltip(target); });
+        target.addEventListener("focus", function () { showTooltip(target); });
+        target.addEventListener("blur", function () { hideTooltip(target); });
+      });
+      window.addEventListener("resize", function () {
+        if (activeTooltipTarget) positionTooltip(activeTooltipTarget);
+      });
+      window.addEventListener("scroll", function () {
+        if (activeTooltipTarget) positionTooltip(activeTooltipTarget);
+      }, { passive: true });
+
+      var toastContainer = document.getElementById("toastContainer");
+      var toastMessages = {
+        success: { title: "Готово", text: "Изменения успешно сохранены.", color: "var(--success)" },
+        info: { title: "Информация", text: "Доступна новая версия компонента.", color: "var(--blue)" },
+        warning: { title: "Проверка", text: "Некоторые поля требуют внимания.", color: "var(--warning)" },
+        error: { title: "Ошибка", text: "Не удалось выполнить действие.", color: "var(--danger)" }
+      };
+
+      function removeToast(toast) {
+        if (!toast || toast.dataset.closing === "true") return;
+        toast.dataset.closing = "true";
+        if (toast._timer) clearTimeout(toast._timer);
+        toast.classList.add("is-leaving");
+        window.setTimeout(function () { toast.remove(); }, prefersReducedMotion.matches ? 0 : 250);
+      }
+
+      function createToast(type) {
+        while (toastContainer.children.length >= 3) {
+          removeToast(toastContainer.firstElementChild);
+          if (toastContainer.firstElementChild) toastContainer.firstElementChild.remove();
+        }
+        var data = toastMessages[type];
+        var toast = document.createElement("div");
+        toast.className = "toast";
+        toast.setAttribute("role", type === "error" ? "alert" : "status");
+        toast.style.setProperty("--toast-color", data.color);
+        toast.style.setProperty("--toast-duration", "4000ms");
+        toast.innerHTML = "<strong>" + data.title + "</strong><span>" + data.text + "</span><button class=\"toast-close\" type=\"button\" aria-label=\"Закрыть уведомление\">×</button><span class=\"toast-progress\" aria-hidden=\"true\"></span>";
+        var remaining = 4000;
+        var started = Date.now();
+        function schedule() {
+          started = Date.now();
+          toast._timer = window.setTimeout(function () { removeToast(toast); }, remaining);
+        }
+        toast.addEventListener("mouseenter", function () {
+          clearTimeout(toast._timer);
+          remaining -= Date.now() - started;
+        });
+        toast.addEventListener("mouseleave", function () {
+          if (remaining > 0) schedule();
+          else removeToast(toast);
+        });
+        toast.querySelector(".toast-close").addEventListener("click", function () { removeToast(toast); });
+        toastContainer.appendChild(toast);
+        schedule();
+      }
+
+      document.querySelectorAll(".toast-demo-button").forEach(function (button) {
+        button.addEventListener("click", function () { createToast(button.dataset.toastType); });
+      });
+
+      var customSelect = document.getElementById("customSelect");
+      var selectTrigger = document.getElementById("selectTrigger");
+      var selectOptions = document.getElementById("selectOptions");
+      var selectOptionItems = Array.from(selectOptions.querySelectorAll('[role="option"]'));
+      var selectedOptionLabel = document.getElementById("selectedOption");
+      var focusedOptionIndex = 0;
+
+      function setSelectOpen(open) {
+        selectTrigger.setAttribute("aria-expanded", String(open));
+        selectOptions.classList.toggle("is-open", open);
+        if (open) {
+          focusedOptionIndex = selectOptionItems.findIndex(function (item) { return item.getAttribute("aria-selected") === "true"; });
+          if (focusedOptionIndex < 0) focusedOptionIndex = 0;
+          focusSelectOption(focusedOptionIndex);
+          selectOptions.focus();
+        }
+      }
+
+      function focusSelectOption(index) {
+        focusedOptionIndex = (index + selectOptionItems.length) % selectOptionItems.length;
+        selectOptionItems.forEach(function (item, itemIndex) {
+          item.classList.toggle("is-focused", itemIndex === focusedOptionIndex);
+        });
+        selectOptions.setAttribute("aria-activedescendant", selectOptionItems[focusedOptionIndex].id);
+        selectOptionItems[focusedOptionIndex].scrollIntoView({ block: "nearest" });
+      }
+
+      function chooseSelectOption(index) {
+        var chosen = selectOptionItems[index];
+        selectOptionItems.forEach(function (item) {
+          item.setAttribute("aria-selected", String(item === chosen));
+          item.classList.remove("is-focused");
+        });
+        selectedOptionLabel.textContent = chosen.dataset.value;
+        setSelectOpen(false);
+        selectTrigger.focus();
+      }
+
+      selectTrigger.addEventListener("click", function () {
+        setSelectOpen(selectTrigger.getAttribute("aria-expanded") !== "true");
+      });
+
+      selectTrigger.addEventListener("keydown", function (event) {
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+          event.preventDefault();
+          setSelectOpen(true);
+          if (event.key === "ArrowUp") focusSelectOption(focusedOptionIndex - 1);
+        }
+      });
+
+      selectOptions.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          focusSelectOption(focusedOptionIndex + 1);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          focusSelectOption(focusedOptionIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          focusSelectOption(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          focusSelectOption(selectOptionItems.length - 1);
+        } else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          chooseSelectOption(focusedOptionIndex);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setSelectOpen(false);
+          selectTrigger.focus();
+        }
+      });
+
+      selectOptionItems.forEach(function (option, index) {
+        option.addEventListener("click", function () { chooseSelectOption(index); });
+        option.addEventListener("mousemove", function () { focusSelectOption(index); });
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!customSelect.contains(event.target) && selectTrigger.getAttribute("aria-expanded") === "true") {
+          setSelectOpen(false);
+        }
+      });
+
+      document.querySelectorAll(".switch:not(:disabled)").forEach(function (switchButton) {
+        switchButton.addEventListener("click", function () {
+          var next = switchButton.getAttribute("aria-checked") !== "true";
+          switchButton.setAttribute("aria-checked", String(next));
+          var status = switchButton.closest(".switch-row").querySelector(".switch-status");
+          if (status) status.textContent = next ? "Включено" : "Выключено";
+        });
+      });
+
+      var tagValues = ["HTML", "CSS Variables", "JavaScript", "Доступность", "Очень длинный тег для проверки переноса"];
+      var tagList = document.getElementById("tagList");
+
+      function renderTags() {
+        tagList.innerHTML = "";
+        tagValues.forEach(function (value) {
+          var tag = document.createElement("span");
+          tag.className = "tag";
+          var text = document.createElement("span");
+          text.textContent = value;
+          var removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.setAttribute("aria-label", "Удалить тег " + value);
+          removeButton.textContent = "×";
+          removeButton.addEventListener("click", function () {
+            tag.classList.add("is-removing");
+            window.setTimeout(function () { tag.remove(); }, prefersReducedMotion.matches ? 0 : 240);
+          });
+          tag.append(text, removeButton);
+          tagList.appendChild(tag);
+        });
+      }
+      document.getElementById("restoreTags").addEventListener("click", renderTags);
+      renderTags();
+
+      var skeletonGrid = document.getElementById("skeletonGrid");
+      var loadedGrid = document.getElementById("loadedGrid");
+      var skeletonStatus = document.getElementById("skeletonStatus");
+      var skeletonTimer = null;
+
+      function startSkeleton() {
+        if (skeletonTimer) clearTimeout(skeletonTimer);
+        skeletonGrid.hidden = false;
+        loadedGrid.hidden = true;
+        skeletonStatus.textContent = "Карточки загружаются";
+        skeletonTimer = window.setTimeout(function () {
+          skeletonGrid.hidden = true;
+          loadedGrid.hidden = false;
+          skeletonStatus.textContent = "Карточки загружены";
+          skeletonTimer = null;
+        }, prefersReducedMotion.matches ? 0 : 1500);
+      }
+      document.getElementById("restartSkeleton").addEventListener("click", startSkeleton);
+      startSkeleton();
+
+      var dropzone = document.getElementById("dropzone");
+      var fileInput = document.getElementById("fileInput");
+      var uploadMessage = document.getElementById("uploadMessage");
+      var filePreview = document.getElementById("filePreview");
+      var previewImage = document.getElementById("previewImage");
+      var fileName = document.getElementById("fileName");
+      var fileSize = document.getElementById("fileSize");
+      var removeFileButton = document.getElementById("removeFile");
+      var previewUrl = null;
+      var allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+      var maxFileSize = 5 * 1024 * 1024;
+
+      function readableFileSize(bytes) {
+        return bytes < 1024 * 1024 ? Math.round(bytes / 1024) + " КБ" : (bytes / (1024 * 1024)).toFixed(2) + " МБ";
+      }
+
+      function showUploadError(message) {
+        uploadMessage.textContent = message;
+        uploadMessage.className = "upload-message error";
+      }
+
+      function processFiles(files) {
+        if (!files || files.length === 0) return;
+        if (files.length > 1) {
+          showUploadError("Выберите только одно изображение.");
+          return;
+        }
+        var file = files[0];
+        if (!allowedTypes.includes(file.type)) {
+          showUploadError("Поддерживаются только PNG, JPEG и WebP.");
+          return;
+        }
+        if (file.size > maxFileSize) {
+          showUploadError("Размер файла превышает 5 МБ.");
+          return;
+        }
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(file);
+        previewImage.src = previewUrl;
+        fileName.textContent = file.name;
+        fileSize.textContent = readableFileSize(file.size);
+        filePreview.hidden = false;
+        uploadMessage.textContent = "Файл прошёл локальную проверку.";
+        uploadMessage.className = "upload-message";
+      }
+
+      fileInput.addEventListener("change", function () {
+        processFiles(fileInput.files);
+        fileInput.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (event) {
+          event.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (eventName) {
+        dropzone.addEventListener(eventName, function (event) {
+          event.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (event) {
+        processFiles(event.dataTransfer.files);
+      });
+
+      removeFileButton.addEventListener("click", function () {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        previewImage.removeAttribute("src");
+        filePreview.hidden = true;
+        uploadMessage.textContent = "Предпросмотр удалён.";
+        uploadMessage.className = "upload-message";
+      });
+
+      var tableData = [
+        { name: "Кнопки", category: "Основы", status: "Стабилен", version: 2.4, date: "2026-07-18" },
+        { name: "Поля ввода", category: "Формы", status: "Стабилен", version: 2.1, date: "2026-07-15" },
+        { name: "Модальное окно", category: "Обратная связь", status: "Проверка", version: 1.8, date: "2026-07-21" },
+        { name: "Toast-уведомления", category: "Обратная связь", status: "Новый", version: 1.2, date: "2026-07-22" },
+        { name: "Вкладки", category: "Навигация", status: "Стабилен", version: 2.0, date: "2026-07-11" },
+        { name: "Аккордеон", category: "Контент", status: "Стабилен", version: 1.9, date: "2026-07-09" },
+        { name: "Загрузка файлов", category: "Формы", status: "Проверка", version: 1.3, date: "2026-07-20" },
+        { name: "Интерактивная таблица", category: "Данные", status: "Новый", version: 1.1, date: "2026-07-23" }
+      ];
+      var tableState = { sort: null, direction: 1 };
+      var tableBody = document.getElementById("tableBody");
+      var tableEmpty = document.getElementById("tableEmpty");
+      var tableSearch = document.getElementById("tableSearch");
+      var tableStatus = document.getElementById("tableStatus");
+
+      function badgeClass(status) {
+        if (status === "Стабилен") return "success";
+        if (status === "Новый") return "info";
+        return "warning";
+      }
+
+      function formatDate(date) {
+        return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(date + "T00:00:00"));
+      }
+
+      function renderTable() {
+        var query = tableSearch.value.trim().toLocaleLowerCase("ru");
+        var status = tableStatus.value;
+        var rows = tableData.filter(function (item) {
+          return item.name.toLocaleLowerCase("ru").includes(query) && (status === "all" || item.status === status);
+        });
+
+        if (tableState.sort) {
+          var key = tableState.sort;
+          rows.sort(function (a, b) {
+            var first = a[key];
+            var second = b[key];
+            var result;
+            if (key === "date") result = new Date(first) - new Date(second);
+            else if (key === "version") result = first - second;
+            else result = first.localeCompare(second, "ru");
+            return result * tableState.direction;
+          });
+        }
+
+        tableBody.innerHTML = "";
+        rows.forEach(function (item) {
+          var row = document.createElement("tr");
+          row.innerHTML = "<td><strong>" + item.name + "</strong></td><td>" + item.category + "</td><td><span class=\"badge " + badgeClass(item.status) + "\">" + item.status + "</span></td><td>" + item.version.toFixed(1) + "</td><td>" + formatDate(item.date) + "</td>";
+          tableBody.appendChild(row);
+        });
+        tableEmpty.hidden = rows.length !== 0;
+      }
+
+      document.querySelectorAll("[data-sort]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var key = button.dataset.sort;
+          if (tableState.sort === key) tableState.direction *= -1;
+          else {
+            tableState.sort = key;
+            tableState.direction = 1;
+          }
+          document.querySelectorAll("[data-sort]").forEach(function (other) {
+            var arrow = other.querySelector(".sort-arrow");
+            var active = other.dataset.sort === tableState.sort;
+            arrow.textContent = active ? (tableState.direction === 1 ? "↑" : "↓") : "↕";
+            other.setAttribute("aria-label", active ? "Сортировка " + (tableState.direction === 1 ? "по возрастанию" : "по убыванию") : "Сортировать");
+          });
+          renderTable();
+        });
+      });
+
+      tableSearch.addEventListener("input", renderTable);
+      tableStatus.addEventListener("change", renderTable);
+      document.getElementById("resetTable").addEventListener("click", function () {
+        tableSearch.value = "";
+        tableStatus.value = "all";
+        tableState = { sort: null, direction: 1 };
+        document.querySelectorAll("[data-sort] .sort-arrow").forEach(function (arrow) { arrow.textContent = "↕"; });
+        renderTable();
+        tableSearch.focus();
+      });
+      renderTable();
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (modalBackdrop.classList.contains("is-open")) {
+          closeModal();
+          return;
+        }
+        if (burgerButton.getAttribute("aria-expanded") === "true") {
+          setMobileMenu(false);
+          burgerButton.focus();
+        }
+        if (selectTrigger.getAttribute("aria-expanded") === "true") {
+          setSelectOpen(false);
+          selectTrigger.focus();
+        }
+        if (componentMenu.open) componentMenu.open = false;
+      });
+
+      modalBackdrop.addEventListener("keydown", function (event) {
+        if (event.key !== "Tab") return;
+        var focusable = modalFocusable();
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        if (progressFrame) cancelAnimationFrame(progressFrame);
+        if (skeletonTimer) clearTimeout(skeletonTimer);
+      });
+    }());
+  </script>
+</body>
+</html>
